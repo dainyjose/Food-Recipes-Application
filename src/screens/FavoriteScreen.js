@@ -21,10 +21,7 @@ export default function FavoriteScreen() {
   const favoriteRecipes = useSelector((state) => state.favorites);
   const favoriteRecipesList = favoriteRecipes?.favoriterecipes || [];
   console.log(favoriteRecipes.favoriterecipes);
-  console.log('favoriteRecipesList',favoriteRecipesList);
-  
-  
-
+  console.log("favoriteRecipesList", favoriteRecipesList);
   if (favoriteRecipesList.length === 0) {
     return (
       <View style={styles.emptyContainer}>
@@ -46,6 +43,24 @@ export default function FavoriteScreen() {
       </View>
     );
   }
+  const renderRecipeItem = ({ item }) => (
+    <TouchableOpacity
+      style={styles.cardContainer}
+      onPress={() => navigation.navigate("RecipeDetail", { recipe: item })}
+    >
+      <Image
+        source={{ uri: item.recipeImage }}
+        style={styles.recipeImage}
+      />
+      <Text
+        style={styles.recipeTitle}
+        numberOfLines={1}
+        ellipsizeMode="tail"
+      >
+        {item.recipeName}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
     <>
@@ -58,7 +73,6 @@ export default function FavoriteScreen() {
           My Favorite Recipes
         </Text>
       </View>
-    
       <TouchableOpacity
         onPress={() => navigation.goBack()}
         style={{
@@ -73,7 +87,12 @@ export default function FavoriteScreen() {
       >
         <Text style={{ color: "#fff" }}>Go back</Text>
       </TouchableOpacity>
-    
+      <FlatList
+        data={favoriteRecipesList}
+        keyExtractor={(item) => item.idFood}
+        contentContainerStyle={styles.listContentContainer}
+        renderItem={renderRecipeItem}
+      />
     </>
   );
 }

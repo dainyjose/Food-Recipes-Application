@@ -1,4 +1,11 @@
-import {View,Text,ScrollView,TouchableOpacity,Image,StyleSheet,} from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+} from "react-native";
 import React from "react";
 import {
   widthPercentageToDP as wp,
@@ -9,7 +16,7 @@ import { useDispatch, useSelector } from "react-redux"; // Redux hooks
 import { toggleFavorite } from "../redux/favoritesSlice"; // Redux action
 
 export default function RecipeDetailScreen(props) {
-  const recipe = props.route.params; // recipe passed from previous screen
+  const { recipe } = props.route.params; // recipe passed from previous screen
 
   const dispatch = useDispatch();
   const favoriterecipes = useSelector(
@@ -32,8 +39,14 @@ export default function RecipeDetailScreen(props) {
       contentContainerStyle={styles.scrollContent}
     >
       {/* recipe Image */}
-      <View style={styles.imageContainer} testID="imageContainer">
-     
+      <View
+        style={styles.imageContainer}
+        testID="imageContainer"
+      >
+        <Image
+          source={{ uri: recipe.recipeImage }}
+          style={styles.recipeImage}
+        />
       </View>
 
       {/* Back Button and Favorite Button */}
@@ -58,36 +71,78 @@ export default function RecipeDetailScreen(props) {
       </View>
 
       {/* recipe Description */}
-  
-        <View style={styles.contentContainer}>
-          {/* Title and Category */}
-          <View
-            style={styles.recipeDetailsContainer}
-            testID="recipeDetailsContainer"
+
+      <View style={styles.contentContainer}>
+        <View
+          style={styles.recipeDetailsContainer}
+          testID="recipeDetailsContainer"
+        >
+          <Text
+            style={styles.recipeTitle}
+            testID="recipeTitle"
           >
-            <Text style={styles.recipeTitle} testID="recipeTitle">
-         
-              
-              </Text>
-            <Text style={styles.recipeCategory} testID="recipeCategory">
-              </Text>
+            {recipe?.recipeName}
+          </Text>
+          <Text
+            style={styles.recipeCategory}
+            testID="recipeCategory"
+          >
+            {recipe?.recipeCategory}
+          </Text>
+        </View>
+        <View
+          style={styles.miscContainer}
+          testID="miscContainer"
+        >
+          <View style={styles.miscItem}>
+            <Text style={styles.miscIcon}>🕒</Text>
+            <Text style={styles.miscText}>35 Mins</Text>
           </View>
-          <View style={styles.miscContainer} testID="miscContainer">
-        
-      </View>
-
-      {/* Ingredients */}
-      <View style={styles.sectionContainer}>
-     
-      </View>
-
-      {/* Instructions */}
-      <View style={styles.sectionContainer} testID="sectionContainer">
-        
+          <View style={styles.miscItem}>
+            <Text style={styles.miscIcon}>👥</Text>
+            <Text style={styles.miscText}>03 Servings</Text>
+          </View>
+          <View style={styles.miscItem}>
+            <Text style={styles.miscIcon}>🔥</Text>
+            <Text style={styles.miscText}>103 Cal</Text>
+          </View>
+          <View style={styles.miscItem}>
+            <Text style={styles.miscIcon}>🎚️</Text>
+            <Text style={styles.miscText}>Medium</Text>
+          </View>
         </View>
-          {/* Description */}
-         
+        {/* Ingredients */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Ingredients</Text>
+          <View
+            style={styles.ingredientsList}
+            testID="ingredientsList"
+          >
+            {recipe.ingredients.map((i) => (
+              <View
+                key={i}
+                style={styles.ingredientItem}
+              >
+                <View style={styles.ingredientBullet} />
+                <Text style={styles.ingredientText}>
+                  {/* {meal["strMeasure" + i]} {meal["strIngredient" + i]} */}
+                  {i.ingredientName} {i.measure}
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
+        {/* Instructions */}
+        <View
+          style={styles.sectionContainer}
+          testID="sectionContainer"
+        >
+          <Text style={styles.sectionTitle}>Instructions</Text>
+          <Text style={styles.instructionsText}>
+            {recipe.recipeInstructions}
+          </Text>
+        </View>
+      </View>
     </ScrollView>
   );
 }

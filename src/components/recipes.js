@@ -1,19 +1,46 @@
-import { View, Text, Pressable, Image, StyleSheet, FlatList, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  Image,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+} from "react-native";
 import React from "react";
-import {widthPercentageToDP as wp, heightPercentageToDP as hp,} from "react-native-responsive-screen";
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from "react-native-responsive-screen";
 import { useNavigation } from "@react-navigation/native";
 
 export default function Recipe({ categories, foods }) {
   const navigation = useNavigation();
 
   const renderItem = ({ item, index }) => (
-<ArticleCard item={item} index={index} navigation={navigation} />
+    <ArticleCard
+      item={item}
+      index={index}
+      navigation={navigation}
+    />
   );
 
   return (
     <View style={styles.container}>
       <View testID="recipesDisplay">
-            
+        <FlatList
+          data={foods}
+          numColumns={2}
+          keyExtractor={(item, index) =>
+            item.idFood ? item.idFood.toString() : index.toString()
+          }
+          renderItem={renderItem}
+          columnWrapperStyle={{
+            justifyContent: "space-between",
+            marginBottom: hp(2),
+            paddingHorizontal: wp(1),
+          }}
+        />
       </View>
     </View>
   );
@@ -21,11 +48,21 @@ export default function Recipe({ categories, foods }) {
 
 const ArticleCard = ({ item, index, navigation }) => {
   return (
-    <View
-      style={[styles.cardContainer, { paddingLeft: 20, paddingRight: 15}]} testID="articleDisplay"
+    <TouchableOpacity
+      style={[styles.cardContainer, { width: wp(44) }]} // Two columns
+      testID="articleDisplay"
+      onPress={() => navigation.navigate("RecipeDetail", { recipe: item })}
     >
-   
-    </View>
+      <Image
+        source={{ uri: item.recipeImage }}
+        style={styles.articleImage}
+      />
+      <Text style={styles.articleText}>{item.recipeName}</Text>
+      <Text style={styles.articleDescription}>{item.recipeCategory}</Text>
+      {item.cookingDescription && (
+        <Text style={styles.articleDescription}>{item.cookingDescription}</Text>
+      )}
+    </TouchableOpacity>
   );
 };
 
@@ -49,8 +86,8 @@ const styles = StyleSheet.create({
     flex: 1, // Allows cards to grow and fill space evenly
   },
   articleImage: {
-    width: "100%",
-   
+    width: "90%",
+    height: 150,
     borderRadius: 35,
     backgroundColor: "rgba(0, 0, 0, 0.05)", // bg-black/5
   },
